@@ -1,0 +1,66 @@
+.sidebar-menu {
+  position: relative;
+  flex: 1;
+  padding: 16px 12px;
+  margin-top: 14px;
+  overflow-y: auto;
+  overflow-y: overlay;
+  display: flex;
+  flex-direction: column;
+
+  &.uTools {
+    padding-top: 0;
+    margin-top: 14px;
+  }
+}
+
+.category-list-wrapper {
+  display: block;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.drag-indicator-line {
+  position: absolute;
+  height: 2px;
+  background: var(--accent-color);
+  border-radius: 1px;
+  z-index: $z-index-popover;
+  pointer-events: none;
+  --level-indent: 14px;
+  left: calc(14px + var(--item-level, 0) * var(--level-indent));
+  right: 10px;
+  transition:
+    top 0.12s cubic-bezier(0.4, 0, 0.2, 1),
+    left 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+
+  @media (max-width: $screen-compact) {
+    --level-indent: 10px;
+    left: calc(10px + var(--item-level, 0) * var(--level-indent));
+    right: 6px;
+  }
+}
+
+.menu-divider {
+  height: 1px;
+  background: var(--divider-color);
+  margin: 2px 0 8px 0;
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
+@media (max-width: $screen-compact) {
+  .sidebar-menu {
+    padding: 10px 8px;
+    margin-top: 8px;
+
+    &.uTools {
+      padding-top: 0;
+      margin-top: 10px;
+    }
+  }
+
+  .menu-divider {
+    margin: 0 0 6px 0;
+  }
+}

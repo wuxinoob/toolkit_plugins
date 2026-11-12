@@ -1,0 +1,384 @@
+.note-card {
+  --card-bg: hsl(48, 100%, 88%, 0.75);
+  --card-border: hsl(48, 100%, 75%);
+  --card-text: hsl(48, 80%, 15%);
+  --card-bg-dark: hsl(48, 40%, 18%, 0.75);
+  --card-border-dark: hsl(48, 40%, 30%);
+  --card-text-dark: hsl(48, 100%, 85%);
+
+  display: flex;
+  flex-direction: column;
+  border-radius: $radius-xl;
+  padding: 16px 18px 8px 18px;
+  position: relative;
+  min-height: 90px;
+  max-height: var(--card-max-height, 300px);
+  box-sizing: border-box;
+  cursor: default;
+  overflow-anchor: none;
+  // user-select: none;
+
+  @include glass-panel(var(--card-bg), var(--card-border));
+  color: var(--card-text);
+
+  &.enable-hover-anim {
+    @include hover-lift(-4px, var(--shadow-md));
+  }
+
+  .dark-theme & {
+    background: var(--card-bg-dark);
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+    --card-btn-hover-bg: var(--card-btn-hover-bg-dark);
+    --card-btn-hover-color: var(--card-btn-hover-color-dark);
+  }
+
+  &:hover {
+    :deep(.edit-trigger-btn) {
+      opacity: 1;
+    }
+
+    :deep(.card-footer) {
+      opacity: 1;
+
+      &.has-active-popover {
+        overflow: visible;
+        z-index: 20;
+      }
+
+      .card-actions {
+        opacity: 1;
+        max-width: 160px;
+        transform: none;
+        pointer-events: auto;
+        overflow: hidden;
+        transition:
+          opacity $transition-fast,
+          transform $transition-fast,
+          max-width 0s;
+
+        &.has-active-popover {
+          overflow: visible;
+          z-index: 21;
+        }
+      }
+    }
+  }
+
+  &.pinned {
+    box-shadow: 0 8px 20px -8px var(--accent-light);
+    border-width: 1.5px;
+
+    :deep(.pin-icon) {
+      transform: rotate(45deg);
+      fill: currentColor;
+    }
+  }
+
+  &.editing {
+    transform: none !important;
+    box-shadow: var(--shadow-md) !important;
+    min-height: 220px;
+    z-index: 10;
+    cursor: default;
+  }
+
+  &.has-active-popover {
+    z-index: 30;
+
+    :deep(.card-footer) {
+      opacity: 1;
+      overflow: visible;
+      z-index: 20;
+
+      .card-actions {
+        opacity: 1;
+        max-width: 160px;
+        transform: none;
+        pointer-events: auto;
+        overflow: visible;
+        z-index: 21;
+        transition:
+          opacity $transition-fast,
+          transform $transition-fast,
+          max-width 0s;
+      }
+    }
+  }
+
+  &.dragging {
+    opacity: 0.45;
+    border-style: dashed !important;
+    transform: scale(0.98);
+    box-shadow: none !important;
+  }
+
+  .note-drag-handle {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 20px;
+    z-index: 2;
+    cursor: grab;
+    touch-action: none;
+    border-radius: 0 0 $radius-md $radius-md;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &::after {
+      content: '';
+      width: 32px;
+      height: 3px;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: 0.2;
+      margin-top: 5px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+
+      &::after {
+        opacity: 0.5;
+        transform: scaleX(1.15);
+      }
+
+      .dark-theme & {
+        background-color: rgba(255, 255, 255, 0.05);
+
+        &::after {
+          opacity: 0.6;
+        }
+      }
+    }
+
+    &:active {
+      cursor: grabbing;
+
+      &::after {
+        opacity: 0.8;
+      }
+    }
+  }
+
+  &.is-full-screen {
+    width: 90vw;
+    height: 85vh;
+    max-width: 90vw;
+    max-height: 85vh;
+    box-shadow: none !important;
+    padding: 20px 24px 16px 24px;
+    z-index: 100;
+
+    &.is-immersive-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .note-drag-handle {
+      display: none;
+    }
+
+    :deep(.card-header) {
+      min-height: 32px;
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+
+    :deep(.card-title) {
+      font-size: 15px;
+    }
+
+    :deep(.title-input) {
+      padding: 6px 12px;
+      font-size: 15px;
+      min-height: 32px;
+    }
+
+    :deep(.card-body) {
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    :deep(.markdown-body) {
+      font-size: 15px;
+      line-height: 1.75;
+
+      img {
+        width: 96px;
+        height: 96px;
+        border-radius: 10px;
+        margin: 6px 8px 6px 0;
+      }
+    }
+
+    :deep(.card-content) {
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    :deep(.content-textarea) {
+      font-size: 15px;
+      line-height: 1.75;
+      padding: 10px 12px;
+    }
+
+    :deep(.note-tags-list) {
+      margin-top: 8px;
+      max-height: 54px;
+    }
+
+    :deep(.note-tag-badge) {
+      height: 24px;
+      padding: 0 9px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    :deep(.edit-tag-badge) {
+      height: 24px;
+      padding: 0 4px 0 8px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    :deep(.tag-input-wrapper) {
+      height: 24px;
+    }
+
+    :deep(.tag-input) {
+      height: 24px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    :deep(.edit-trigger-btn) {
+      padding: 7px;
+      border-radius: 7px;
+
+      .edit-icon {
+        width: 15px;
+        height: 15px;
+      }
+    }
+
+    :deep(.card-footer) {
+      opacity: 1;
+      padding-top: 12px;
+
+      &.has-active-popover {
+        overflow: visible !important;
+        z-index: 20 !important;
+      }
+    }
+
+    :deep(.card-meta-info) {
+      font-size: 12px;
+    }
+
+    :deep(.updated-time),
+    :deep(.char-count) {
+      font-size: 12px;
+    }
+
+    :deep(.card-actions) {
+      opacity: 1 !important;
+      max-width: 200px !important;
+      transform: none !important;
+      pointer-events: auto !important;
+      overflow: hidden !important;
+      gap: 6px !important;
+
+      &.has-active-popover {
+        overflow: visible !important;
+      }
+    }
+
+    :deep(.action-btn) {
+      width: 24px !important;
+      height: 24px !important;
+      border-radius: 7px !important;
+
+      .action-icon {
+        width: 14px !important;
+        height: 14px !important;
+      }
+    }
+  }
+}
+
+@media (max-width: $screen-compact) {
+  .note-card {
+    padding: 14px 16px 8px 16px;
+    min-height: 80px;
+  }
+}
+
+@media (max-width: $screen-mobile) {
+  .note-card {
+    padding: 14px 14px 8px 14px;
+    border-radius: $radius-lg;
+
+    :deep(.edit-trigger-btn) {
+      opacity: 0.85;
+    }
+
+    :deep(.card-footer) {
+      opacity: 1;
+
+      .card-actions {
+        opacity: 1;
+        max-width: 180px;
+        pointer-events: auto;
+        overflow: visible;
+      }
+    }
+
+    :deep(.action-btn) {
+      width: 24px;
+      height: 24px;
+
+      .action-icon {
+        width: 13px;
+        height: 13px;
+      }
+    }
+
+    &.is-full-screen {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      border-radius: 0 !important;
+      padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px)) 14px !important;
+    }
+  }
+}
+
+:global(.note-card-drag-ghost) {
+  position: fixed !important;
+  pointer-events: none !important;
+  z-index: 999999 !important;
+  opacity: 0.94 !important;
+  transform: scale(1.03) rotate(1deg) !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28), 0 8px 18px rgba(0, 0, 0, 0.16) !important;
+  cursor: grabbing !important;
+  transition: none !important;
+  animation: none !important;
+
+  .note-drag-handle {
+    cursor: grabbing !important;
+  }
+}

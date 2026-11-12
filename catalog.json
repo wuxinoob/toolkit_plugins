@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "2026-10-07T17:05:00Z",
+  "updatedAt": "2026-11-12T08:28:41Z",
   "plugins": [
     {
       "id": "devtool",
@@ -11,7 +11,15 @@
       "description": "Windows 常用开发与系统小工具：端口占用探测与清理（智能识别系统服务/svchost/受保护进程）、目录文件锁排查、进程句柄分析、PATH诊断、防休眠、Hosts/DNS、UWP代理回环、端口转发、软链接、Defender编译目录加白与安全状态、开发服务管家。",
       "icon": "lucide:wrench",
       "category": "系统与开发",
-      "tags": ["端口占用", "文件解锁", "Hosts编辑", "环境变量", "Awake", "Defender", "端口转发"],
+      "tags": [
+        "端口占用",
+        "文件解锁",
+        "Hosts编辑",
+        "环境变量",
+        "Awake",
+        "Defender",
+        "端口转发"
+      ],
       "targetDir": "devtool",
       "downloadUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/plugins/devtool/package.zip",
       "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/devtool/package.zip",
@@ -27,7 +35,12 @@
       "description": "定时护眼：自绘悬浮胶囊 + 穿透锁定 + 全屏休息遮罩；键鼠空闲检测由自带 sidecar 提供。",
       "icon": "lucide:eye",
       "category": "健康与效率",
-      "tags": ["番茄钟", "休息提醒", "防沉迷", "自绘悬浮窗"],
+      "tags": [
+        "番茄钟",
+        "休息提醒",
+        "防沉迷",
+        "自绘悬浮窗"
+      ],
       "targetDir": "eyecare.demo",
       "downloadUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/plugins/eyecare/package.zip",
       "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/eyecare/package.zip",
@@ -38,16 +51,21 @@
       "id": "custom.moment-notes",
       "type": "plugin",
       "name": "拾光便签",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "author": "Tan18",
-      "description": "基于 WebDAV 同步的高颜值便签插件，支持独立置顶悬浮窗与跨窗口双向同步、分类归档与历史备份。",
+      "description": "基于 WebDAV 同步的高颜值便签插件，支持独立置顶悬浮窗与跨窗口双向同步、分类归档与历史备份（安装包内附完整源码）。",
       "icon": "lucide:sticky-note",
       "category": "办公与效率",
-      "tags": ["便签", "WebDAV同步", "独立悬浮窗", "双向通信"],
+      "tags": [
+        "便签",
+        "WebDAV同步",
+        "独立悬浮窗",
+        "双向通信"
+      ],
       "targetDir": "moment-notes",
       "downloadUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/plugins/moment-notes/package.zip",
       "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/moment-notes/package.zip",
-      "size": "292 KB",
+      "size": "1104 KB",
       "detailPath": "plugins/moment-notes/README.md"
     }
   ],
@@ -62,7 +80,12 @@
       "icon": "lucide:trash",
       "category": "系统清理",
       "packageType": "portable",
-      "tags": ["绿色免安装", "单文件ZIP", "强力卸载", "深度清理"],
+      "tags": [
+        "绿色免安装",
+        "单文件ZIP",
+        "强力卸载",
+        "深度清理"
+      ],
       "website": "https://geekuninstaller.com/",
       "installerUrl": "https://geekuninstaller.com/geek.zip",
       "installerFileName": "geek.zip",
@@ -78,7 +101,12 @@
       "icon": "lucide:search",
       "category": "日常效率",
       "packageType": "portable",
-      "tags": ["绿色免安装", "便携ZIP", "秒级搜索", "必备神器"],
+      "tags": [
+        "绿色免安装",
+        "便携ZIP",
+        "秒级搜索",
+        "必备神器"
+      ],
       "website": "https://www.voidtools.com/",
       "installerUrl": "https://www.voidtools.com/Everything-1.4.1.1026.x64.zip",
       "installerFileName": "Everything-x64.zip",
@@ -94,7 +122,12 @@
       "icon": "lucide:crop",
       "category": "日常效率",
       "packageType": "portable",
-      "tags": ["绿色免安装", "便携ZIP", "截图贴图", "取色标注"],
+      "tags": [
+        "绿色免安装",
+        "便携ZIP",
+        "截图贴图",
+        "取色标注"
+      ],
       "website": "https://www.snipaste.com/",
       "installerUrl": "https://dl.snipaste.com/win-x64",
       "installerFileName": "Snipaste-x64.zip",
@@ -111,7 +144,12 @@
       "icon": "lucide:hammer",
       "category": "开发工具",
       "packageType": "portable",
-      "tags": ["绿色免安装", "便携ZIP", "开发工具箱", "离线可用"],
+      "tags": [
+        "绿色免安装",
+        "便携ZIP",
+        "开发工具箱",
+        "离线可用"
+      ],
       "website": "https://devtoys.app/",
       "installerUrl": "https://github.com/DevToys-app/DevToys/releases/latest/download/devtoys_win_x64.zip",
       "installerFileName": "devtoys_win_x64.zip",
@@ -128,7 +166,12 @@
       "icon": "lucide:package",
       "category": "系统工具",
       "packageType": "installer",
-      "tags": ["开源解压", "直链下载EXE", "右键菜单", "轻量必备"],
+      "tags": [
+        "开源解压",
+        "直链下载EXE",
+        "右键菜单",
+        "轻量必备"
+      ],
       "website": "https://www.7-zip.org/",
       "installerUrl": "https://www.7-zip.org/a/7z2409-x64.exe",
       "installerFileName": "7z2409-x64.exe",
@@ -144,7 +187,12 @@
       "icon": "lucide:code-2",
       "category": "开发工具",
       "packageType": "installer",
-      "tags": ["IDE", "官方安装包", "代码调试", "Git"],
+      "tags": [
+        "IDE",
+        "官方安装包",
+        "代码调试",
+        "Git"
+      ],
       "website": "https://code.visualstudio.com/",
       "wingetId": "Microsoft.VisualStudioCode",
       "installerUrl": "https://code.visualstudio.com/sha/download?build=stable&os=win32-x64-user",
@@ -161,7 +209,12 @@
       "icon": "lucide:git-branch",
       "category": "开发工具",
       "packageType": "installer",
-      "tags": ["版本控制", "官方安装包", "Bash", "命令行"],
+      "tags": [
+        "版本控制",
+        "官方安装包",
+        "Bash",
+        "命令行"
+      ],
       "website": "https://git-scm.com/",
       "wingetId": "Git.Git",
       "installerUrl": "https://registry.npmmirror.com/-/binary/git-for-windows/v2.47.1.windows.1/Git-2.47.1-64-bit.exe",
@@ -178,7 +231,12 @@
       "icon": "lucide:cpu",
       "category": "系统增强",
       "packageType": "installer",
-      "tags": ["微软官方", "官方安装包", "分屏管理", "生产力"],
+      "tags": [
+        "微软官方",
+        "官方安装包",
+        "分屏管理",
+        "生产力"
+      ],
       "website": "https://github.com/microsoft/PowerToys",
       "wingetId": "Microsoft.PowerToys",
       "installerUrl": "https://github.com/microsoft/PowerToys/releases/latest/download/PowerToysUserSetup-x64.exe",
@@ -195,7 +253,12 @@
       "icon": "lucide:globe",
       "category": "网络与安全",
       "packageType": "installer",
-      "tags": ["网络代理", "官方安装包", "流量分流", "网络诊断"],
+      "tags": [
+        "网络代理",
+        "官方安装包",
+        "流量分流",
+        "网络诊断"
+      ],
       "website": "https://github.com/clash-verge-rev/clash-verge-rev",
       "wingetId": "clash-verge-rev.clash-verge-rev",
       "installerUrl": "https://github.com/clash-verge-rev/clash-verge-rev/releases/latest/download/Clash.Verge_x64_setup.exe",
