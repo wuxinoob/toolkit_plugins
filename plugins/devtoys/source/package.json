@@ -1,0 +1,26 @@
+{
+  "name": "devtoys",
+  "version": "1.0.0",
+  "private": true,
+  "description": "前端常用小工具 - 离线全能纯前端工具箱，集成于 Toolkit 宿主二级菜单中",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:watch": "vite build --watch",
+    "test": "node --experimental-strip-types --test tests/tools.test.ts"
+  },
+  "dependencies": {
+    "@lucide/vue": "^1.24.0",
+    "js-yaml": "^4.1.0",
+    "vue": "^3.5.35"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.0.0",
+    "@vitejs/plugin-vue": "^6.0.7",
+    "typescript": "^5.8.0",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.0"
+  }
+}

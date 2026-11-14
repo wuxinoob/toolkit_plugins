@@ -1,7 +1,33 @@
 {
-  "version": 3,
-  "updatedAt": "2026-11-12T08:28:41Z",
+  "version": 4,
+  "updatedAt": "2026-11-14T06:12:00Z",
   "plugins": [
+    {
+      "id": "devtoys",
+      "type": "plugin",
+      "name": "前端常用小工具",
+      "version": "1.0.0",
+      "author": "Tan18",
+      "description": "离线运行的高效前端与研发常用小工具：涵盖二维码双向生成/扫码、剪贴板智能感知、编码转换、JSON/YAML/SQL格式化、JWT/Cron解析、正则与文本Diff测试、URL参数拆解等20款纯前端瑞士军刀工具（安装包内附完整源码）。",
+      "icon": "lucide:puzzle",
+      "category": "系统与开发",
+      "tags": [
+        "前端工具",
+        "二维码",
+        "剪贴板感知",
+        "JSON/YAML",
+        "编解码",
+        "Base64",
+        "URL参数",
+        "代码格式化",
+        "文本对比"
+      ],
+      "targetDir": "devtoys",
+      "downloadUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/plugins/devtoys/package.zip",
+      "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/devtoys/package.zip",
+      "size": "253 KB",
+      "detailPath": "plugins/devtoys/README.md"
+    },
     {
       "id": "devtool",
       "type": "plugin",

@@ -27,6 +27,7 @@
 
 | 插件 ID | 名称 | 本机源码目录 | Git Remote | 构建 / 同步方式 |
 | :--- | :--- | :--- | :--- | :--- |
+| `devtoys` | 前端常用小工具 | `D:\code\agents box\devtoys` | 无独立 `.git`（已汇入本仓库 `plugins/devtoys/`） | 执行 `npm test` 单元测试；执行 `npm run build`（输出单文件 ESM `dist/main.js` 并自动热同步至 `%APPDATA%\com.tan18.toolkit\plugins\devtoys`） |
 | `devtool` | 开发助手 | `D:\code\agents box\devtool` | 无独立 `.git` | Rust sidecar 在 `sidecar/` 下 `cargo build --release` 编译为 `devtool.exe`；运行根目录 `install.bat` 同步到 `%APPDATA%` 并执行 `Unblock-File`（签名辅助：`sign_helper.ps1`） |
 | `eyecare.demo` | 护眼助手 | `D:\code\agents box\eyecare.demo` | 本地有 `.git`（无 remote） | Sidecar 编译：`gcc -O2 -mwindows -o idle.exe idle.c`；早期 Rust 原型位于 `D:\code\rust\eyecare` |
 | `custom.moment-notes` | 拾光便签 | `D:\code\agents box\moment-notes` | `origin`: `git@github.com:wuxinoob/moment-notes.git`<br>`upstream`: `https://github.com/LingLingDayo/moment-notes` | 执行 `npm run build:plugin`（通过 `vite.config.plugin.ts` 输出到 `dist-plugin/` 并自动复制到 `%APPDATA%\com.tan18.toolkit\plugins\moment-notes`） |
@@ -47,7 +48,7 @@
 | 项目 | 路径 |
 | :--- | :--- |
 | 已安装插件目录 | `%APPDATA%\com.tan18.toolkit\plugins`（即 `C:\Users\Tan18\AppData\Roaming\com.tan18.toolkit\plugins`） |
-| 当前已装插件子目录 | `devtool\`、`eyecare.demo\`、`moment-notes\`（需与 `catalog.json` 中 `targetDir` 一致） |
+| 当前已装插件子目录 | `devtoys\`、`devtool\`、`eyecare.demo\`、`moment-notes\`（需与 `catalog.json` 中 `targetDir` 一致） |
 | 启动与加载日志 | `%APPDATA%\com.tan18.toolkit\debug.log` |
 
 ### 4. 发布仓库（本仓库）
@@ -102,6 +103,18 @@ gcc -O2 -mwindows -o idle.exe idle.c
 
 # 手动拷贝 plugin.json、main.js、idle.exe、README.md 至：
 # %APPDATA%\com.tan18.toolkit\plugins\eyecare.demo\
+```
+
+### 4. `devtoys`（前端常用小工具）
+
+```powershell
+cd "D:\code\agents box\devtoys"
+
+# 自动化单元测试（覆盖 16 组套件、21 项核心功能测试）
+npm test
+
+# 构建并自动热同步至 %APPDATA%\com.tan18.toolkit\plugins\devtoys
+npm run build
 ```
 
 ---
