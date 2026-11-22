@@ -7,8 +7,8 @@ import { storageService } from './services/storage';
 export const manifest = {
   id: 'devtoys',
   name: '前端常用小工具',
-  version: '1.0.0',
-  api: 7,
+  version: '1.0.1',
+  api: 10,
   description: '离线运行的高效前端与研发常用小工具：涵盖编码转换、JSON/YAML/SQL格式化、JWT/Cron解析、正则与文本Diff测试、URL参数拆解等纯前端瑞士军刀工具',
   contributes: {
     views: [

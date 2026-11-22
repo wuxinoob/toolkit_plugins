@@ -1,12 +1,12 @@
 {
-  "version": 4,
-  "updatedAt": "2026-11-14T06:12:00Z",
+  "version": 5,
+  "updatedAt": "2026-11-22T03:00:00Z",
   "plugins": [
     {
       "id": "devtoys",
       "type": "plugin",
       "name": "前端常用小工具",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Tan18",
       "description": "离线运行的高效前端与研发常用小工具：涵盖二维码双向生成/扫码、剪贴板智能感知、编码转换、JSON/YAML/SQL格式化、JWT/Cron解析、正则与文本Diff测试、URL参数拆解等20款纯前端瑞士军刀工具（安装包内附完整源码）。",
       "icon": "lucide:puzzle",
@@ -25,14 +25,14 @@
       "targetDir": "devtoys",
       "downloadUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/plugins/devtoys/package.zip",
       "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/devtoys/package.zip",
-      "size": "253 KB",
+      "size": "257 KB",
       "detailPath": "plugins/devtoys/README.md"
     },
     {
       "id": "devtool",
       "type": "plugin",
       "name": "开发助手",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "author": "Tan18",
       "description": "Windows 常用开发与系统小工具：端口占用探测与清理（智能识别系统服务/svchost/受保护进程）、目录文件锁排查、进程句柄分析、PATH诊断、防休眠、Hosts/DNS、UWP代理回环、端口转发、软链接、Defender编译目录加白与安全状态、开发服务管家。",
       "icon": "lucide:wrench",
@@ -49,14 +49,14 @@
       "targetDir": "devtool",
       "downloadUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/plugins/devtool/package.zip",
       "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/devtool/package.zip",
-      "size": "308 KB",
+      "size": "309 KB",
       "detailPath": "plugins/devtool/README.md"
     },
     {
       "id": "eyecare.demo",
       "type": "plugin",
       "name": "护眼助手",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": "Tan18",
       "description": "定时护眼：自绘悬浮胶囊 + 穿透锁定 + 全屏休息遮罩；键鼠空闲检测由自带 sidecar 提供。",
       "icon": "lucide:eye",
@@ -70,14 +70,14 @@
       "targetDir": "eyecare.demo",
       "downloadUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/plugins/eyecare/package.zip",
       "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/eyecare/package.zip",
-      "size": "84 KB",
+      "size": "85 KB",
       "detailPath": "plugins/eyecare/README.md"
     },
     {
       "id": "custom.moment-notes",
       "type": "plugin",
       "name": "拾光便签",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "author": "Tan18",
       "description": "基于 WebDAV 同步的高颜值便签插件，支持独立置顶悬浮窗与跨窗口双向同步、分类归档与历史备份（安装包内附完整源码）。",
       "icon": "lucide:sticky-note",
@@ -91,7 +91,7 @@
       "targetDir": "moment-notes",
       "downloadUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/plugins/moment-notes/package.zip",
       "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/moment-notes/package.zip",
-      "size": "1104 KB",
+      "size": "1063 KB",
       "detailPath": "plugins/moment-notes/README.md"
     }
   ],
