@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
-import { clipboardService } from '@/services/clipboard';
+import { clipboardService, usePendingPayload } from '@/services/clipboard';
 import { notifyService } from '@/services/notify';
+import { fsService } from '@/services/fs';
+import { pickText } from '@/services/i18n';
 import {
   QrCode,
   ScanLine,
@@ -16,7 +18,8 @@ import {
   RefreshCw,
   Sparkles,
   Link,
-  Image as ImageIcon
+  Image as ImageIcon,
+  ClipboardPaste
 } from '@lucide/vue';
 
 const emit = defineEmits<{
@@ -109,9 +112,26 @@ async function copySvgString() {
   if (ok) notifyService.success('SVG 矢量代码已复制到剪贴板');
 }
 
-function downloadPng() {
+async function downloadPng() {
   if (!qrCanvas.value) return;
   try {
+    if (fsService.hasHostFs()) {
+      const blob = await new Promise<Blob | null>((resolve) =>
+        qrCanvas.value?.toBlob(resolve, 'image/png'),
+      );
+      if (blob) {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        const savedPath = await fsService.writeBytes(
+          pickText('保存二维码 PNG', 'Save QR Code PNG'),
+          `qrcode_${Date.now()}.png`,
+          bytes,
+        );
+        if (savedPath) {
+          notifyService.success(pickText('二维码 PNG 已保存: ', 'Saved QR PNG: ') + savedPath);
+        }
+        return;
+      }
+    }
     const dataUrl = qrCanvas.value.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = dataUrl;
@@ -119,9 +139,58 @@ function downloadPng() {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    notifyService.success('已触发二维码 PNG 下载');
+    notifyService.success(pickText('已触发二维码 PNG 下载', 'QR PNG download started'));
   } catch (e: any) {
-    notifyService.error(`下载失败: ${e.message}`);
+    notifyService.error(pickText('下载失败: ', 'Download failed: ') + (e?.message || e));
+  }
+}
+
+async function saveSvgFile() {
+  if (!svgOutput.value) return;
+  try {
+    const savedPath = await fsService.writeText(
+      pickText('保存二维码 SVG', 'Save QR Code SVG'),
+      `qrcode_${Date.now()}.svg`,
+      svgOutput.value,
+    );
+    if (savedPath) {
+      notifyService.success(pickText('二维码 SVG 已保存: ', 'Saved QR SVG: ') + savedPath);
+    }
+  } catch (e: any) {
+    notifyService.error(pickText('保存 SVG 失败: ', 'Save SVG failed: ') + (e?.message || e));
+  }
+}
+
+async function openImageViaHostFs() {
+  try {
+    const res = await fsService.openBytes(pickText('选择二维码图片', 'Select QR Code Image'));
+    if (!res) return;
+    const ext = (res.path.split('.').pop() || 'png').toLowerCase();
+    const mime =
+      ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
+      ext === 'webp' ? 'image/webp' :
+      ext === 'bmp' ? 'image/bmp' :
+      ext === 'gif' ? 'image/gif' :
+      'image/png';
+    const file = new File([res.bytes], res.path.split(/[\\/]/).pop() || 'qr.' + ext, { type: mime });
+    processImageFile(file);
+  } catch (e: any) {
+    notifyService.error(pickText('读取图片失败: ', 'Failed to read image: ') + (e?.message || e));
+  }
+}
+
+async function decodeClipboardImageNow(revision?: number) {
+  try {
+    const pngBytes = await clipboardService.readImage(revision);
+    if (!pngBytes || pngBytes.length === 0) {
+      notifyService.warning(pickText('系统剪贴板中没有可用图片', 'No image found in system clipboard'));
+      return;
+    }
+    const blob = new Blob([pngBytes], { type: 'image/png' });
+    const file = new File([blob], 'clipboard-qr.png', { type: 'image/png' });
+    processImageFile(file);
+  } catch (e: any) {
+    notifyService.error(pickText('读取剪贴板图片失败: ', 'Clipboard image read failed: ') + (e?.message || e));
   }
 }
 
@@ -254,6 +323,18 @@ onMounted(() => {
   window.addEventListener('paste', handlePaste);
 });
 
+usePendingPayload('qr-code', async (payload) => {
+  if (payload.subTab === 'scan' || payload.kind === 'image-clipboard' || payload.kind === 'file-drop') {
+    currentTab.value = 'scan';
+  }
+  if (payload.kind === 'image-clipboard') {
+    await decodeClipboardImageNow(payload.imageRevision);
+  } else if (payload.kind === 'text' && payload.text) {
+    currentTab.value = 'generate';
+    genText.value = payload.text;
+  }
+});
+
 onBeforeUnmount(() => {
   window.removeEventListener('paste', handlePaste);
 });
@@ -369,7 +450,16 @@ onBeforeUnmount(() => {
               @click="copySvgString"
             >
               <FileCode :size="12" />
-              <span>复制 SVG</span>
+              <span>{{ pickText('复制 SVG', 'Copy SVG') }}</span>
+            </button>
+            <button
+              v-if="fsService.hasHostFs()"
+              class="tb-btn tb-btn-sm"
+              :disabled="!genText.trim() || !svgOutput"
+              @click="saveSvgFile"
+            >
+              <Download :size="12" />
+              <span>{{ pickText('保存 SVG', 'Save SVG') }}</span>
             </button>
             <button
               class="tb-btn tb-btn-primary tb-btn-sm"
@@ -377,7 +467,7 @@ onBeforeUnmount(() => {
               @click="downloadPng"
             >
               <Download :size="12" />
-              <span>下载 PNG</span>
+              <span>{{ pickText('保存 PNG', 'Save PNG') }}</span>
             </button>
           </div>
         </div>
@@ -422,13 +512,24 @@ onBeforeUnmount(() => {
           </div>
           <div class="drop-sub-text">支持 PNG, JPG, WEBP, BMP 等常见格式 · 纯前端本地离线解析，隐私零外泄</div>
           <div class="btn-group-inline">
-            <button class="tb-btn tb-btn-sm" @click.stop="fileInput?.click()">
+            <button
+              v-if="clipboardService.canReadImage()"
+              class="tb-btn tb-btn-primary tb-btn-sm"
+              @click.stop="decodeClipboardImageNow()"
+            >
+              <ClipboardPaste :size="13" />
+              <span>{{ pickText('读取剪贴板图片', 'From Clipboard Image') }}</span>
+            </button>
+            <button
+              class="tb-btn tb-btn-sm"
+              @click.stop="fsService.hasHostFs() ? openImageViaHostFs() : fileInput?.click()"
+            >
               <UploadCloud :size="13" />
-              <span>选择图片文件</span>
+              <span>{{ pickText('选择图片文件', 'Pick Image File') }}</span>
             </button>
             <button class="tb-btn tb-btn-sm" @click.stop="loadSampleQr">
               <RefreshCw :size="13" />
-              <span>载入示例二维码</span>
+              <span>{{ pickText('载入示例二维码', 'Sample QR') }}</span>
             </button>
           </div>
         </div>

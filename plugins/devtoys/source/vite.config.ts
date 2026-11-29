@@ -36,12 +36,13 @@ export default defineConfig(({ command }) => {
   }
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     var styleId = 'devtoys-plugin-styles';
-    if (!document.getElementById(styleId)) {
-      var s = document.createElement('style');
+    var s = document.getElementById(styleId);
+    if (!s) {
+      s = document.createElement('style');
       s.id = styleId;
-      s.textContent = ${JSON.stringify(cssCode)};
       document.head.appendChild(s);
     }
+    s.textContent = ${JSON.stringify(cssCode)};
   }
 })();\n`;
               chunk.code = injectScript + chunk.code;

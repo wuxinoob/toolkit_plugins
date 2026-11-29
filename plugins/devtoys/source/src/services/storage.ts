@@ -6,15 +6,16 @@ const STORAGE_PREFIX = 'devtoys_';
 let hostCtx: any = null;
 
 export function initStorage(ctx: any) {
-  hostCtx = ctx;
-  if (typeof window !== 'undefined') {
-    (window as any).__TOOLKIT_CTX__ = ctx;
-  }
+  hostCtx = ctx ?? null;
+}
+
+export function disposeStorage() {
+  hostCtx = null;
 }
 
 export async function getItem<T>(key: string, defaultValue: T): Promise<T> {
   const fullKey = `${STORAGE_PREFIX}${key}`;
-  const ctx = hostCtx || (typeof window !== 'undefined' ? (window as any).__TOOLKIT_CTX__ : null);
+  const ctx = hostCtx;
 
   if (ctx?.storage?.get) {
     try {
@@ -43,7 +44,7 @@ export async function getItem<T>(key: string, defaultValue: T): Promise<T> {
 
 export async function setItem<T>(key: string, value: T): Promise<void> {
   const fullKey = `${STORAGE_PREFIX}${key}`;
-  const ctx = hostCtx || (typeof window !== 'undefined' ? (window as any).__TOOLKIT_CTX__ : null);
+  const ctx = hostCtx;
 
   if (typeof localStorage !== 'undefined') {
     try {
@@ -64,7 +65,7 @@ export async function setItem<T>(key: string, value: T): Promise<void> {
 
 export async function removeItem(key: string): Promise<void> {
   const fullKey = `${STORAGE_PREFIX}${key}`;
-  const ctx = hostCtx || (typeof window !== 'undefined' ? (window as any).__TOOLKIT_CTX__ : null);
+  const ctx = hostCtx;
 
   if (typeof localStorage !== 'undefined') {
     try {
@@ -85,6 +86,7 @@ export async function removeItem(key: string): Promise<void> {
 
 export const storageService = {
   init: initStorage,
+  dispose: disposeStorage,
   get: async <T>(key: string, defaultValue?: T): Promise<T | null> => {
     return getItem(key, defaultValue ?? null as any);
   },

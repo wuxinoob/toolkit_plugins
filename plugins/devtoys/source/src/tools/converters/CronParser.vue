@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { copyText } from '@/services/clipboard';
+import { copyText, usePendingPayload } from '@/services/clipboard';
 import { notify } from '@/services/notify';
 import { Copy, Calendar, Clock } from '@lucide/vue';
 
 const cronExpr = ref('*/15 0 1,15 * 1-5');
+
+usePendingPayload('cron-parser', (payload) => {
+  if (payload.text) {
+    cronExpr.value = payload.text;
+  }
+});
 
 const templates = [
   { label: '每分钟', expr: '* * * * *' },

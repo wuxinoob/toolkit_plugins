@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Star } from '@lucide/vue';
+import { pickText } from '@/services/i18n';
 
 defineProps<{
   title: string;
@@ -19,7 +20,7 @@ defineEmits<{
       <button
         class="fav-btn"
         :class="{ active: isFavorite }"
-        :title="isFavorite ? '取消收藏' : '收藏此工具'"
+        :title="isFavorite ? pickText('取消收藏', 'Remove Favorite') : pickText('收藏此工具', 'Add Favorite')"
         @click="$emit('toggleFavorite')"
       >
         <Star :size="16" :fill="isFavorite ? 'currentColor' : 'none'" />

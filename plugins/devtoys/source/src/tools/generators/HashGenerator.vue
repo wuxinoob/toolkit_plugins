@@ -1,11 +1,36 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { copyText } from '@/services/clipboard';
 import { notify } from '@/services/notify';
-import { Copy } from '@lucide/vue';
+import { fsService, type FileChecksumResult } from '@/services/fs';
+import { pickText } from '@/services/i18n';
+import { Copy, FileCheck2 } from '@lucide/vue';
 
 const inputVal = ref('Hello DevToys');
 const uppercase = ref(false);
+const hasNativeFileSha256 = computed(() => fsService.hasHostSha256());
+const fileHashing = ref(false);
+const fileChecksum = ref<FileChecksumResult | null>(null);
+
+async function computeLocalFileSha256() {
+  if (fileHashing.value) return;
+  fileHashing.value = true;
+  try {
+    const res = await fsService.pickFileSha256(pickText('选择要计算 SHA-256 的文件', 'Select File for SHA-256'));
+    if (!res) return;
+    fileChecksum.value = res;
+    notify(pickText('文件 SHA-256 计算完成', 'File SHA-256 computed'), 'success');
+  } catch (e: any) {
+    notify(pickText('计算文件摘要失败: ', 'File checksum failed: ') + (e?.message || e), 'error');
+  } finally {
+    fileHashing.value = false;
+  }
+}
+
+const formattedFileSha256 = computed(() => {
+  if (!fileChecksum.value) return '';
+  return uppercase.value ? fileChecksum.value.sha256.toUpperCase() : fileChecksum.value.sha256.toLowerCase();
+});
 
 const md5Result = ref('');
 const sha1Result = ref('');
@@ -233,6 +258,28 @@ const copyHash = async (val: string, name: string) => {
         rows="4"
         placeholder="在此输入文本..."
       />
+    </div>
+
+    <!-- 本地大文件流式 SHA-256 校验 (ctx.files.sha256) -->
+    <div v-if="hasNativeFileSha256" class="input-card">
+      <div class="card-header">
+        <span class="card-title">{{ pickText('本地文件 SHA-256 流式校验 (原生零内存占用)', 'Local File SHA-256 Checksum (Native Streaming)') }}</span>
+        <button class="tb-btn tb-btn-primary tb-btn-sm" :disabled="fileHashing" @click="computeLocalFileSha256">
+          <FileCheck2 :size="13" />
+          <span>{{ fileHashing ? pickText('计算中...', 'Computing...') : pickText('选择本地文件并计算', 'Pick File & Compute SHA-256') }}</span>
+        </button>
+      </div>
+      <div v-if="fileChecksum" class="hash-row">
+        <span class="hash-name">File SHA-256</span>
+        <input :value="formattedFileSha256" type="text" readonly class="hash-input mono" />
+        <button class="copy-btn" @click="copyHash(formattedFileSha256, 'File SHA-256')">
+          <Copy :size="12" />
+          <span>{{ pickText('复制', 'Copy') }}</span>
+        </button>
+      </div>
+      <div v-if="fileChecksum" style="font-size:11.5px;color:var(--color-ink-muted);word-break:break-all;">
+        {{ fileChecksum.path }} ({{ (fileChecksum.size / 1024).toFixed(1) }} KB)
+      </div>
     </div>
 
     <!-- 哈希计算结果集 -->

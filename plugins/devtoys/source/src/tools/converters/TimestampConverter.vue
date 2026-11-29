@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue';
-import { copyText } from '@/services/clipboard';
+import { copyText, usePendingPayload } from '@/services/clipboard';
 import { notify } from '@/services/notify';
 import { Copy, RefreshCw } from '@lucide/vue';
 
@@ -20,6 +20,14 @@ onUnmounted(() => {
 // Timestamp -> Date
 const inputTs = ref<string>(String(Math.floor(Date.now() / 1000)));
 const tsUnit = ref<'s' | 'ms'>('s');
+
+usePendingPayload('timestamp', (payload) => {
+  if (payload.text) {
+    const clean = payload.text.trim();
+    inputTs.value = clean;
+    tsUnit.value = clean.length >= 13 ? 'ms' : 's';
+  }
+});
 
 const padZero = (n: number) => String(n).padStart(2, '0');
 const formatDate = (d: Date) => {

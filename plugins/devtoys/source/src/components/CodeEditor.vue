@@ -2,7 +2,9 @@
 import { computed } from 'vue';
 import { copyText, readText } from '@/services/clipboard';
 import { notify } from '@/services/notify';
-import { Copy, Trash2, ClipboardPaste } from '@lucide/vue';
+import { fsService } from '@/services/fs';
+import { pickText } from '@/services/i18n';
+import { Copy, Trash2, ClipboardPaste, FolderOpen, Save } from '@lucide/vue';
 
 const props = withDefaults(
   defineProps<{
@@ -26,6 +28,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
 }>();
 
+const canUseFs = computed(() => fsService.hasHostFs());
+
 const lineCount = computed(() => {
   if (!props.modelValue) return 1;
   return props.modelValue.split('\n').length;
@@ -37,14 +41,14 @@ const charCount = computed(() => {
 
 const handleCopy = async () => {
   if (!props.modelValue) {
-    notify('内容为空，无可复制项', 'warning');
+    notify(pickText('内容为空，无可复制项', 'Nothing to copy'), 'warning');
     return;
   }
   const ok = await copyText(props.modelValue);
   if (ok) {
-    notify('已复制到剪贴板', 'success');
+    notify(pickText('已复制到剪贴板', 'Copied to clipboard'), 'success');
   } else {
-    notify('复制失败', 'error');
+    notify(pickText('复制失败', 'Copy failed'), 'error');
   }
 };
 
@@ -52,9 +56,38 @@ const handlePaste = async () => {
   const text = await readText();
   if (text !== null) {
     emit('update:modelValue', text);
-    notify('已从剪贴板粘贴', 'success');
+    notify(pickText('已从剪贴板粘贴', 'Pasted from clipboard'), 'success');
   } else {
-    notify('未读取到剪贴板文本', 'warning');
+    notify(pickText('未读取到剪贴板文本', 'No text found in clipboard'), 'warning');
+  }
+};
+
+const handleOpenFile = async () => {
+  try {
+    const res = await fsService.openText(pickText('打开文本文件', 'Open Text File'));
+    if (!res) return;
+    emit('update:modelValue', res.text);
+    notify(pickText(`已载入文件 (${res.text.length} 字符)`, `Loaded file (${res.text.length} chars)`), 'success');
+  } catch (e: any) {
+    notify(pickText('打开文件失败: ', 'Open file failed: ') + (e?.message || e), 'error');
+  }
+};
+
+const handleSaveFile = async () => {
+  if (!props.modelValue) {
+    notify(pickText('内容为空，无法保存', 'Nothing to save'), 'warning');
+    return;
+  }
+  try {
+    const path = await fsService.writeText(
+      pickText('保存文本文件', 'Save Text File'),
+      'devtoys-output.txt',
+      props.modelValue,
+    );
+    if (!path) return;
+    notify(pickText('已保存到: ', 'Saved to: ') + path, 'success');
+  } catch (e: any) {
+    notify(pickText('保存文件失败: ', 'Save file failed: ') + (e?.message || e), 'error');
   }
 };
 
@@ -68,32 +101,50 @@ const handleClear = () => {
     <div class="editor-header">
       <span class="editor-label">{{ label }}</span>
       <div class="editor-actions">
-        <span class="editor-stat">{{ lineCount }} 行 · {{ charCount }} 字符</span>
+        <span class="editor-stat">{{ lineCount }} {{ pickText('行', 'lines') }} · {{ charCount }} {{ pickText('字符', 'chars') }}</span>
+        <button
+          v-if="!readonly && canUseFs"
+          class="action-btn"
+          :title="pickText('从本地文件打开', 'Open local file')"
+          @click="handleOpenFile"
+        >
+          <FolderOpen :size="13" />
+          <span>{{ pickText('打开', 'Open') }}</span>
+        </button>
+        <button
+          v-if="canUseFs && modelValue"
+          class="action-btn"
+          :title="pickText('保存到本地文件', 'Save to file')"
+          @click="handleSaveFile"
+        >
+          <Save :size="13" />
+          <span>{{ pickText('保存', 'Save') }}</span>
+        </button>
         <button
           v-if="!readonly"
           class="action-btn"
-          title="从剪贴板粘贴"
+          :title="pickText('从剪贴板粘贴', 'Paste from clipboard')"
           @click="handlePaste"
         >
           <ClipboardPaste :size="13" />
-          <span>粘贴</span>
+          <span>{{ pickText('粘贴', 'Paste') }}</span>
         </button>
         <button
           class="action-btn"
-          title="复制到剪贴板"
+          :title="pickText('复制到剪贴板', 'Copy to clipboard')"
           @click="handleCopy"
         >
           <Copy :size="13" />
-          <span>复制</span>
+          <span>{{ pickText('复制', 'Copy') }}</span>
         </button>
         <button
           v-if="!readonly && modelValue"
           class="action-btn danger"
-          title="清空"
+          :title="pickText('清空', 'Clear')"
           @click="handleClear"
         >
           <Trash2 :size="13" />
-          <span>清空</span>
+          <span>{{ pickText('清空', 'Clear') }}</span>
         </button>
       </div>
     </div>

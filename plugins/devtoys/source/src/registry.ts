@@ -1,202 +1,246 @@
-import type { ToolMeta, CategoryInfo, ToolCategory } from './types';
+import type { ToolMeta, CategoryInfo } from './types';
+import type { LocaleTag } from './services/i18n';
 
 export const CATEGORIES: CategoryInfo[] = [
-  { id: 'all', name: '全部工具', icon: 'Grid' },
-  { id: 'converters', name: '转换器', icon: 'ArrowRightLeft' },
-  { id: 'encoders', name: '编解码器', icon: 'Code' },
-  { id: 'formatters', name: '格式化', icon: 'AlignLeft' },
-  { id: 'generators', name: '生成器', icon: 'Wand2' },
-  { id: 'text', name: '文本与代码', icon: 'FileText' }
+  { id: 'all', name: '全部工具', nameEn: 'All Tools', icon: 'Grid' },
+  { id: 'converters', name: '转换器', nameEn: 'Converters', icon: 'ArrowRightLeft' },
+  { id: 'encoders', name: '编解码器', nameEn: 'Encoders', icon: 'Code' },
+  { id: 'formatters', name: '格式化', nameEn: 'Formatters', icon: 'AlignLeft' },
+  { id: 'generators', name: '生成器', nameEn: 'Generators', icon: 'Wand2' },
+  { id: 'text', name: '文本与代码', nameEn: 'Text & Code', icon: 'FileText' },
 ];
 
 export const TOOLS: ToolMeta[] = [
-  // 转换器 (Converters)
   {
     id: 'json-yaml',
     name: 'JSON <> YAML 转换',
+    nameEn: 'JSON <> YAML Converter',
     description: 'JSON 与 YAML 格式双向互转，支持自定义缩进与格式校验',
+    descriptionEn: 'Convert between JSON and YAML with custom indentation and validation',
     category: 'converters',
     icon: 'ArrowRightLeft',
     keywords: ['json', 'yaml', 'yml', 'convert', '转换'],
-    loader: () => import('./tools/converters/JsonYamlConverter.vue')
+    loader: () => import('./tools/converters/JsonYamlConverter.vue'),
   },
   {
     id: 'timestamp',
     name: '时间戳转换',
+    nameEn: 'Timestamp Converter',
     description: 'Unix 秒级/毫秒级时间戳与本地时间、UTC、ISO 8601 双向转换及相对时间计算',
+    descriptionEn: 'Convert Unix seconds/ms timestamps with local time, UTC, and ISO 8601',
     category: 'converters',
     icon: 'Clock',
     keywords: ['timestamp', 'time', 'date', 'epoch', '时间戳', '日期'],
-    loader: () => import('./tools/converters/TimestampConverter.vue')
+    loader: () => import('./tools/converters/TimestampConverter.vue'),
   },
   {
     id: 'number-base',
     name: '进制转换',
+    nameEn: 'Number Base Converter',
     description: '二进制 (2)、八进制 (8)、十进制 (10)、十六进制 (16) 任意数基大数互转',
+    descriptionEn: 'BigInt conversion across Binary, Octal, Decimal, and Hexadecimal',
     category: 'converters',
     icon: 'Binary',
     keywords: ['base', 'binary', 'hex', 'octal', 'decimal', '进制', '二进制', '十六进制'],
-    loader: () => import('./tools/converters/NumberBaseConverter.vue')
+    loader: () => import('./tools/converters/NumberBaseConverter.vue'),
   },
   {
     id: 'cron-parser',
     name: 'Cron 表达式解析',
-    description: 'Cron 调度表达式中文可读化拆解，预测未来 5 次触发执行时刻',
+    nameEn: 'Cron Expression Parser',
+    description: 'Cron 调度表达式可读化拆解，预测未来 5 次触发执行时刻',
+    descriptionEn: 'Explain Cron schedules and preview the next 5 execution timestamps',
     category: 'converters',
     icon: 'Calendar',
     keywords: ['cron', 'schedule', 'timing', '定时任务', '表达式'],
-    loader: () => import('./tools/converters/CronParser.vue')
+    loader: () => import('./tools/converters/CronParser.vue'),
   },
-
-  // 编解码器 (Encoders)
   {
     id: 'url-encoder',
     name: 'URL 编解码',
+    nameEn: 'URL Encoder / Decoder',
     description: '标准 URL 与 URI Component 百分比转义字符编码及解码',
+    descriptionEn: 'Percent-encode or decode full URLs and URI components',
     category: 'encoders',
     icon: 'Link',
     keywords: ['url', 'uri', 'encode', 'decode', '编解码', '百分号'],
-    loader: () => import('./tools/encoders/UrlEncoder.vue')
+    loader: () => import('./tools/encoders/UrlEncoder.vue'),
   },
   {
     id: 'url-params-parser',
     name: 'URL 参数拆解与拼装',
+    nameEn: 'URL Query Inspector',
     description: '长 URL 参数可视化表格拆解、修改增删、Base64 嵌套值自动识别与完整 URL 实时拼装',
+    descriptionEn: 'Inspect, edit, and rebuild URL query parameters with nested Base64 preview',
     category: 'encoders',
     icon: 'Link',
     keywords: ['url', 'query', 'params', 'query string', 'base64', '参数', '拆解', '拼装'],
-    loader: () => import('./tools/encoders/UrlParamsParser.vue')
+    loader: () => import('./tools/encoders/UrlParamsParser.vue'),
   },
   {
     id: 'base64-encoder',
     name: 'Base64 编解码',
+    nameEn: 'Base64 Encoder / Decoder',
     description: '文本与 Base64 格式互转，完美支持 UTF-8 中文与 URL-Safe 变种',
+    descriptionEn: 'Encode/decode UTF-8 text and Base64 including URL-safe variants',
     category: 'encoders',
     icon: 'FileCode',
     keywords: ['base64', 'b64', 'encode', 'decode', '编码', '解码'],
-    loader: () => import('./tools/encoders/Base64Encoder.vue')
+    loader: () => import('./tools/encoders/Base64Encoder.vue'),
   },
   {
     id: 'html-encoder',
     name: 'HTML 实体编解码',
+    nameEn: 'HTML Entity Encoder',
     description: '转义或反转义 HTML 特殊字符实体（如 &lt;, &gt;, &amp;, &quot; 等）',
+    descriptionEn: 'Escape or unescape HTML entities (&lt;, &gt;, &amp;, &quot;, etc.)',
     category: 'encoders',
     icon: 'Code',
     keywords: ['html', 'entities', 'escape', 'unescape', '实体', '转义'],
-    loader: () => import('./tools/encoders/HtmlEncoder.vue')
+    loader: () => import('./tools/encoders/HtmlEncoder.vue'),
   },
   {
     id: 'jwt-decoder',
     name: 'JWT 解码器',
+    nameEn: 'JWT Decoder',
     description: '解析 JSON Web Token 的 Header 与 Payload，展示过期与签发状态',
+    descriptionEn: 'Decode JSON Web Token headers, payloads, and expiration status',
     category: 'encoders',
     icon: 'KeyRound',
     keywords: ['jwt', 'token', 'decode', 'auth', '鉴权', '令牌'],
-    loader: () => import('./tools/encoders/JwtDecoder.vue')
+    loader: () => import('./tools/encoders/JwtDecoder.vue'),
   },
   {
     id: 'qr-code',
     name: '二维码生成与识别',
-    description: '文本与网址实时生成高清二维码 (PNG/SVG)，并支持直接粘贴截图或拖入图片离线解码',
+    nameEn: 'QR Code Generator & Reader',
+    description: '文本与网址实时生成高清二维码 (PNG/SVG)，支持系统剪贴板图片与文件离线解码',
+    descriptionEn: 'Generate PNG/SVG QR codes and decode QR images offline from clipboard or files',
     category: 'encoders',
     icon: 'QrCode',
     keywords: ['qr', 'qrcode', 'scan', 'generate', '二维码', '扫码', '识别', '条码'],
-    loader: () => import('./tools/encoders/QrCodeTool.vue')
+    loader: () => import('./tools/encoders/QrCodeTool.vue'),
   },
-
-  // 格式化 (Formatters)
   {
     id: 'json-formatter',
     name: 'JSON 格式化与美化',
+    nameEn: 'JSON Formatter & Minifier',
     description: '格式化、压缩 JSON，支持自定义缩进排版与对象键名排序',
+    descriptionEn: 'Format or minify JSON with custom indentation and alphabetical key sorting',
     category: 'formatters',
     icon: 'Braces',
     keywords: ['json', 'format', 'minify', 'beautify', '格式化', '压缩'],
-    loader: () => import('./tools/formatters/JsonFormatter.vue')
+    loader: () => import('./tools/formatters/JsonFormatter.vue'),
   },
   {
     id: 'sql-formatter',
     name: 'SQL 格式化',
+    nameEn: 'SQL Formatter',
     description: '美化与规范化 SQL 查询语句，关键字自动大写与子句对齐',
+    descriptionEn: 'Beautify SQL queries with uppercase keywords and clause alignment',
     category: 'formatters',
     icon: 'Database',
     keywords: ['sql', 'format', 'query', 'database', '格式化', '数据库'],
-    loader: () => import('./tools/formatters/SqlFormatter.vue')
+    loader: () => import('./tools/formatters/SqlFormatter.vue'),
   },
   {
     id: 'xml-formatter',
     name: 'XML 格式化与压缩',
+    nameEn: 'XML Formatter & Minifier',
     description: '规范缩进与换行排版 XML / SVG 文本，支持紧凑压缩与标签合法性校验',
+    descriptionEn: 'Pretty-print or minify XML/SVG documents with syntax checks',
     category: 'formatters',
     icon: 'FileText',
     keywords: ['xml', 'svg', 'format', 'minify', '格式化', '压缩'],
-    loader: () => import('./tools/formatters/XmlFormatter.vue')
+    loader: () => import('./tools/formatters/XmlFormatter.vue'),
   },
-
-  // 生成器 (Generators)
   {
     id: 'uuid-generator',
     name: 'UUID / GUID 生成器',
+    nameEn: 'UUID / GUID Generator',
     description: '批量生成符合 RFC 4122 v4 规范的唯一标识符，支持大小写与连字符选项',
+    descriptionEn: 'Generate RFC 4122 v4 UUIDs in bulk with uppercase and hyphen options',
     category: 'generators',
     icon: 'Fingerprint',
     keywords: ['uuid', 'guid', 'generate', 'random', '生成器', '唯一ID'],
-    loader: () => import('./tools/generators/UuidGenerator.vue')
+    loader: () => import('./tools/generators/UuidGenerator.vue'),
   },
   {
     id: 'hash-generator',
     name: 'Hash 散列生成',
-    description: '基于 Web Crypto 计算 MD5, SHA-1, SHA-256, SHA-384, SHA-512 哈希指纹',
+    nameEn: 'Hash Generator & File SHA-256',
+    description: '支持文本摘要 (MD5/SHA-1/256/384/512) 与原生流式大文件 SHA-256 校验',
+    descriptionEn: 'Compute MD5/SHA hashes for text plus native streaming SHA-256 for local files',
     category: 'generators',
     icon: 'Hash',
     keywords: ['hash', 'md5', 'sha1', 'sha256', 'sha512', '散列', '哈希'],
-    loader: () => import('./tools/generators/HashGenerator.vue')
+    loader: () => import('./tools/generators/HashGenerator.vue'),
   },
   {
     id: 'lorem-generator',
     name: 'Lorem Ipsum 假文生成',
+    nameEn: 'Lorem Ipsum Generator',
     description: '生成指定数量的段落、句子或字词，支持经典拉丁文与现代中文排版假文',
+    descriptionEn: 'Generate placeholder paragraphs, sentences, or words in Latin or Chinese',
     category: 'generators',
     icon: 'Pilcrow',
     keywords: ['lorem', 'ipsum', 'placeholder', 'text', '假文', '占位符'],
-    loader: () => import('./tools/generators/LoremIpsumGenerator.vue')
+    loader: () => import('./tools/generators/LoremIpsumGenerator.vue'),
   },
   {
     id: 'password-generator',
     name: '随机密码生成器',
+    nameEn: 'Password Generator',
     description: '自定义长度与字符集的高强度随机密码生成，附带信息熵评分与防歧义过滤',
+    descriptionEn: 'Generate strong random passwords with entropy score and ambiguous-char filters',
     category: 'generators',
     icon: 'Lock',
     keywords: ['password', 'random', 'security', '密码', '生成器', '安全'],
-    loader: () => import('./tools/generators/PasswordGenerator.vue')
+    loader: () => import('./tools/generators/PasswordGenerator.vue'),
   },
-
-  // 文本与代码 (Text)
   {
     id: 'text-diff',
     name: '文本差异比对 (Diff)',
+    nameEn: 'Text Diff Comparator',
     description: '直观对比两段文本的逐行差异，高亮增删改动并统计变动行数',
+    descriptionEn: 'Compare two text blocks line-by-line with highlights and diff statistics',
     category: 'text',
     icon: 'GitCompare',
     keywords: ['diff', 'compare', 'text', 'code', '差异', '比对'],
-    loader: () => import('./tools/text/TextDiff.vue')
+    loader: () => import('./tools/text/TextDiff.vue'),
   },
   {
     id: 'text-inspector',
     name: '文本统计与大小写转换',
+    nameEn: 'Text Inspector & Case Converter',
     description: '统计字数、字符数、行数、字节大小，一键转换 camelCase, snake_case 等命名风格',
+    descriptionEn: 'Inspect word/char/byte metrics and convert camelCase, snake_case, etc.',
     category: 'text',
     icon: 'FileSearch',
     keywords: ['text', 'count', 'words', 'case', 'camelCase', 'snake_case', '统计', '大小写'],
-    loader: () => import('./tools/text/TextInspector.vue')
+    loader: () => import('./tools/text/TextInspector.vue'),
   },
   {
     id: 'regex-tester',
     name: '正则表达式测试',
+    nameEn: 'Regex Tester',
     description: '实时测试正则表达式匹配，直观展示捕获组结果并支持正则替换模式预览',
+    descriptionEn: 'Test regular expressions live with capture groups and replacement preview',
     category: 'text',
     icon: 'Regex',
     keywords: ['regex', 'regexp', 'pattern', 'test', '正则', '测试'],
-    loader: () => import('./tools/text/RegexTester.vue')
-  }
+    loader: () => import('./tools/text/RegexTester.vue'),
+  },
 ];
+
+export function getCategoryName(cat: CategoryInfo, locale: LocaleTag): string {
+  return locale === 'en-US' ? (cat.nameEn || cat.name) : cat.name;
+}
+
+export function getToolName(tool: ToolMeta, locale: LocaleTag): string {
+  return locale === 'en-US' ? (tool.nameEn || tool.name) : tool.name;
+}
+
+export function getToolDesc(tool: ToolMeta, locale: LocaleTag): string {
+  return locale === 'en-US' ? (tool.descriptionEn || tool.description) : tool.description;
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue';
-import { clipboardService } from '@/services/clipboard';
+import { clipboardService, usePendingPayload } from '@/services/clipboard';
 import { notifyService } from '@/services/notify';
 import {
   Plus,
@@ -28,6 +28,12 @@ interface QueryParamItem {
 const defaultUrl = 'https://api.example.com/v1/auth/callback?service=toolkit&state=eyJ1c2VySWQiOjEwMiwicm9sZSI6ImFkbWluIn0%3D&redirect=https%3A%2F%2Ftan18.dev%2Fdashboard&version=2.0#section-profile';
 
 const rawUrl = ref(defaultUrl);
+
+usePendingPayload('url-params-parser', (payload) => {
+  if (payload.text) {
+    rawUrl.value = payload.text;
+  }
+});
 const baseUrl = ref('');
 const hash = ref('');
 const errorMsg = ref('');

@@ -1,14 +1,21 @@
 {
   "id": "custom.moment-notes",
   "name": "拾光便签",
-  "version": "2.1.1",
+  "version": "2.2.0",
+  "api": 14,
   "author": "Tan18",
   "entry": "main.js",
-  "description": "基于 WebDAV 同步的高颜值便签插件，支持独立置顶悬浮窗与跨窗口双向同步、分类归档与历史备份。",
+  "description": "基于 WebDAV 同步的高颜值便签插件，支持独立置顶悬浮窗、跨窗口双向同步、原生文件流导出与系统剪贴板图片粘贴。",
   "targetDir": "moment-notes",
   "permissions": [
     "rpc:storage",
     "rpc:bus",
-    "win:manage"
+    "win:manage",
+    "rpc:fs",
+    "rpc:clipboard",
+    "rpc:dialog",
+    "rpc:i18n",
+    "rpc:hotkey",
+    "rpc:host"
   ]
 }

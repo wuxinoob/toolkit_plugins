@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { ToolMeta, ToolCategory } from '../types';
-import { CATEGORIES, TOOLS } from '../registry';
+import { CATEGORIES, TOOLS, getCategoryName, getToolName, getToolDesc } from '../registry';
+import { i18nService, pickText } from '../services/i18n';
 import {
   Grid, ArrowRightLeft, Code, AlignLeft, Wand2, FileText, Clock,
   Binary, Calendar, Link, FileCode, KeyRound, Braces, Database,
@@ -39,13 +40,15 @@ function getIcon(name: string) {
 
 const searchQuery = ref('');
 
+const locale = i18nService.locale;
+
 const filteredTools = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
   return TOOLS.filter(tool => {
     // 搜索过滤
     if (q) {
-      const matchName = tool.name.toLowerCase().includes(q);
-      const matchDesc = tool.description.toLowerCase().includes(q);
+      const matchName = tool.name.toLowerCase().includes(q) || (tool.nameEn || '').toLowerCase().includes(q);
+      const matchDesc = tool.description.toLowerCase().includes(q) || (tool.descriptionEn || '').toLowerCase().includes(q);
       const matchKw = tool.keywords.some(k => k.toLowerCase().includes(q));
       return matchName || matchDesc || matchKw;
     }
@@ -93,13 +96,13 @@ function getCategoryCount(catId: ToolCategory): number {
           v-model="searchQuery"
           type="text"
           class="search-input"
-          placeholder="搜索工具 (名称/拼音/关键词)..."
+          :placeholder="pickText('搜索工具 (名称/拼音/关键词)...', 'Search tools (name / keyword)...')"
           spellcheck="false"
         />
         <button
           v-if="searchQuery"
           class="clear-btn"
-          title="清空搜索"
+          :title="pickText('清空搜索', 'Clear search')"
           @click="searchQuery = ''"
         >
           <X :size="13" />
@@ -109,7 +112,7 @@ function getCategoryCount(catId: ToolCategory): number {
       <div class="search-actions">
         <button
           class="search-action-btn"
-          title="立即嗅探并分析系统剪贴板"
+          :title="pickText('立即嗅探并分析系统剪贴板', 'Inspect clipboard now')"
           @click="emit('triggerDetect')"
         >
           <Sparkles :size="13" />
@@ -117,7 +120,7 @@ function getCategoryCount(catId: ToolCategory): number {
         <button
           class="search-action-btn"
           :class="{ active: smartDetectEnabled }"
-          :title="smartDetectEnabled ? '剪贴板聚焦感知：已开启（点击关闭）' : '剪贴板聚焦感知：已关闭（点击开启）'"
+          :title="smartDetectEnabled ? pickText('剪贴板智能感知：已开启（点击关闭）', 'Smart Clipboard Watch: On (click to disable)') : pickText('剪贴板智能感知：已关闭（点击开启）', 'Smart Clipboard Watch: Off (click to enable)')"
           @click="emit('toggleDetectSetting')"
         >
           <component :is="smartDetectEnabled ? Bell : BellOff" :size="13" />
@@ -135,7 +138,7 @@ function getCategoryCount(catId: ToolCategory): number {
         @click="handleCategoryChange(cat.id)"
       >
         <component :is="getIcon(cat.icon)" :size="13" />
-        <span class="cat-chip-name">{{ cat.name }}</span>
+        <span class="cat-chip-name">{{ getCategoryName(cat, locale) }}</span>
         <span class="cat-chip-count">{{ getCategoryCount(cat.id) }}</span>
       </button>
     </div>
@@ -144,14 +147,14 @@ function getCategoryCount(catId: ToolCategory): number {
     <div class="tool-list-container">
       <!-- 搜索状态提示 -->
       <div v-if="searchQuery" class="list-section-header">
-        <span>搜索结果 ({{ filteredTools.length }})</span>
+        <span>{{ pickText(`搜索结果 (${filteredTools.length})`, `Search Results (${filteredTools.length})`) }}</span>
       </div>
 
       <!-- 收藏夹置顶区 (仅在未搜索且全部视图或有收藏时显示) -->
       <template v-if="!searchQuery && favoriteTools.length > 0 && selectedCategory === 'all'">
         <div class="list-section-header">
           <Star :size="13" class="section-star" fill="currentColor" />
-          <span>我的收藏 ({{ favoriteTools.length }})</span>
+          <span>{{ pickText(`我的收藏 (${favoriteTools.length})`, `Favorites (${favoriteTools.length})`) }}</span>
         </div>
         <div class="tool-group">
           <div
@@ -165,12 +168,12 @@ function getCategoryCount(catId: ToolCategory): number {
               <component :is="getIcon(tool.icon)" :size="16" />
             </div>
             <div class="tool-info">
-              <div class="tool-name">{{ tool.name }}</div>
-              <div class="tool-desc">{{ tool.description }}</div>
+              <div class="tool-name">{{ getToolName(tool, locale) }}</div>
+              <div class="tool-desc">{{ getToolDesc(tool, locale) }}</div>
             </div>
             <button
               class="star-btn active"
-              title="取消收藏"
+              :title="pickText('取消收藏', 'Remove favorite')"
               @click.stop="$emit('toggleFavorite', tool.id)"
             >
               <Star :size="13" fill="currentColor" />
@@ -182,10 +185,10 @@ function getCategoryCount(catId: ToolCategory): number {
 
       <!-- 当前分类或其它工具分组标题 -->
       <div v-if="!searchQuery && selectedCategory !== 'all'" class="list-section-header">
-        <span>{{ CATEGORIES.find(c => c.id === selectedCategory)?.name }} ({{ regularTools.length }})</span>
+        <span>{{ getCategoryName(CATEGORIES.find(c => c.id === selectedCategory) || CATEGORIES[0], locale) }} ({{ regularTools.length }})</span>
       </div>
       <div v-else-if="!searchQuery && favoriteTools.length > 0 && regularTools.length > 0" class="list-section-header">
-        <span>其它工具 ({{ regularTools.length }})</span>
+        <span>{{ pickText(`其它工具 (${regularTools.length})`, `Other Tools (${regularTools.length})`) }}</span>
       </div>
 
       <div v-if="regularTools.length > 0" class="tool-group">
@@ -200,13 +203,13 @@ function getCategoryCount(catId: ToolCategory): number {
             <component :is="getIcon(tool.icon)" :size="16" />
           </div>
           <div class="tool-info">
-            <div class="tool-name">{{ tool.name }}</div>
-            <div class="tool-desc">{{ tool.description }}</div>
+            <div class="tool-name">{{ getToolName(tool, locale) }}</div>
+            <div class="tool-desc">{{ getToolDesc(tool, locale) }}</div>
           </div>
           <button
             class="star-btn"
             :class="{ active: favorites.includes(tool.id) }"
-            :title="favorites.includes(tool.id) ? '取消收藏' : '添加收藏'"
+            :title="favorites.includes(tool.id) ? pickText('取消收藏', 'Remove favorite') : pickText('添加收藏', 'Add favorite')"
             @click.stop="$emit('toggleFavorite', tool.id)"
           >
             <Star :size="13" :fill="favorites.includes(tool.id) ? 'currentColor' : 'none'" />
@@ -217,8 +220,8 @@ function getCategoryCount(catId: ToolCategory): number {
       <!-- 空搜索结果 -->
       <div v-else class="empty-state">
         <HelpCircle :size="28" class="empty-icon" />
-        <div class="empty-text">未找到匹配的工具</div>
-        <div class="empty-hint">请尝试更换搜索词或重置筛选分类</div>
+        <div class="empty-text">{{ pickText('未找到匹配的工具', 'No matching tools found') }}</div>
+        <div class="empty-hint">{{ pickText('请尝试更换搜索词或重置筛选分类', 'Try another keyword or clear category filter') }}</div>
       </div>
     </div>
   </aside>

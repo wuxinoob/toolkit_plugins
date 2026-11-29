@@ -360,4 +360,52 @@ active: true
       assert.equal(plainRes, null);
     });
   });
+
+  // 18. 宿主上下文模块隔离（禁止污染或误读 window.__TOOLKIT_CTX__）
+  describe('宿主上下文隔离', () => {
+    it('initStorage / initNotify / initFs 不读写 window.__TOOLKIT_CTX__', async () => {
+      const foreignCtx = { id: 'custom.moment-notes' };
+      (globalThis as any).window = { __TOOLKIT_CTX__: foreignCtx };
+
+      const stored: Record<string, any> = {};
+      const devtoysCtx = {
+        id: 'devtoys',
+        storage: {
+          get: async (k: string) => stored[k] ?? null,
+          set: async (k: string, v: any) => { stored[k] = v; },
+          remove: async (k: string) => { delete stored[k]; }
+        },
+        ui: {
+          notify: () => { throw new Error('should not touch foreign ctx'); }
+        },
+        fs: {
+          open: async () => null,
+          createWriter: async () => null
+        }
+      };
+
+      const { storageService } = await import('../src/services/storage.ts');
+      const { notifyService } = await import('../src/services/notify.ts');
+      const { fsService } = await import('../src/services/fs.ts');
+
+      storageService.init(devtoysCtx);
+      notifyService.init(devtoysCtx);
+      fsService.init(devtoysCtx);
+
+      // 不应覆盖其他插件在 window 上的标记（或全局字段）
+      assert.equal((globalThis as any).window.__TOOLKIT_CTX__, foreignCtx);
+      assert.equal(fsService.hasHostFs(), true);
+
+      await storageService.set('ctx_test', { ok: true });
+      assert.deepEqual(stored['devtoys_ctx_test'], { ok: true });
+
+      storageService.dispose();
+      notifyService.dispose();
+      fsService.dispose();
+
+      // dispose 后也不应回退读取 window.__TOOLKIT_CTX__
+      assert.equal(fsService.hasHostFs(), false);
+      delete (globalThis as any).window;
+    });
+  });
 });

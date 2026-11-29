@@ -1,8 +1,9 @@
 {
   "id": "devtoys",
   "name": "前端常用小工具",
-  "version": "1.0.1",
-  "api": 10,
+  "nameKey": "plugin.name",
+  "version": "1.1.0",
+  "api": 14,
   "entry": "main.js",
   "description": "离线运行的高效前端与研发常用小工具：涵盖编码转换、JSON/YAML/SQL格式化、JWT/Cron解析、正则与文本Diff测试、URL参数拆解等纯前端瑞士军刀工具",
   "contributes": {
@@ -11,12 +12,31 @@
         "id": "main",
         "slot": "tool",
         "title": "前端常用小工具",
+        "titleKey": "view.main.title",
         "icon": "lucide:puzzle"
       }
     ]
   },
+  "i18n": {
+    "defaultLocale": "zh-CN",
+    "messages": {
+      "zh-CN": {
+        "plugin.name": "前端常用小工具",
+        "view.main.title": "前端常用小工具"
+      },
+      "en-US": {
+        "plugin.name": "DevToys",
+        "view.main.title": "DevToys"
+      }
+    }
+  },
   "permissions": [
     "rpc:storage",
-    "rpc:clipboard"
+    "rpc:clipboard",
+    "rpc:stream",
+    "rpc:fs",
+    "rpc:dialog",
+    "rpc:i18n",
+    "rpc:host"
   ]
 }

@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import CodeEditor from '@/components/CodeEditor.vue';
 import UrlParamsParser from './UrlParamsParser.vue';
+import { usePendingPayload } from '@/services/clipboard';
 import { ArrowRightLeft, FileCode, Link } from '@lucide/vue';
 
 const currentTab = ref<'text' | 'url-params'>('text');
@@ -56,6 +57,15 @@ const convert = () => {
     errorMsg.value = err.message || 'Base64 解析失败（非合法 Base64 字符流）';
   }
 };
+
+usePendingPayload('base64-encoder', (payload) => {
+  if (payload.text) {
+    currentTab.value = 'text';
+    mode.value = 'decode';
+    inputVal.value = payload.text;
+    convert();
+  }
+});
 
 const switchMode = () => {
   mode.value = mode.value === 'encode' ? 'decode' : 'encode';

@@ -1,13 +1,19 @@
 {
   "id": "devtoys",
   "name": "前端常用小工具",
-  "version": "1.0.1",
+  "version": "1.1.0",
+  "api": 14,
   "author": "Tan18",
   "entry": "main.js",
-  "description": "离线运行的高效前端与研发常用小工具：涵盖编码转换、JSON/YAML/SQL格式化、JWT/Cron解析、正则与文本Diff测试、URL参数拆解等纯前端瑞士军刀工具。",
+  "description": "离线运行的高效前端与研发常用小工具：涵盖二维码双向生成/剪贴板图片识别、剪贴板实时格式感知、本地文件 SHA-256 流式校验、编码转换、JSON/YAML/SQL格式化、JWT/Cron解析、正则与文本Diff测试、URL参数拆解等纯前端瑞士军刀工具。",
   "targetDir": "devtoys",
   "permissions": [
     "rpc:storage",
-    "rpc:clipboard"
+    "rpc:clipboard",
+    "rpc:stream",
+    "rpc:fs",
+    "rpc:dialog",
+    "rpc:i18n",
+    "rpc:host"
   ]
 }

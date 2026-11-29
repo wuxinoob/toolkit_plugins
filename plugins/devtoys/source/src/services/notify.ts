@@ -5,17 +5,18 @@
 let hostCtx: any = null;
 
 export function initNotify(ctx: any) {
-  hostCtx = ctx;
-  if (typeof window !== 'undefined') {
-    (window as any).__TOOLKIT_CTX__ = ctx;
-  }
+  hostCtx = ctx ?? null;
+}
+
+export function disposeNotify() {
+  hostCtx = null;
 }
 
 export function notify(
   message: string,
   type: 'success' | 'error' | 'info' | 'warning' = 'success'
 ): void {
-  const ctx = hostCtx || (typeof window !== 'undefined' ? (window as any).__TOOLKIT_CTX__ : null);
+  const ctx = hostCtx;
   if (ctx?.ui?.notify) {
     try {
       ctx.ui.notify(message, type);
@@ -46,6 +47,7 @@ export function notify(
 
 export const notifyService = {
   init: initNotify,
+  dispose: disposeNotify,
   notify,
   success: (msg: string) => notify(msg, 'success'),
   error: (msg: string) => notify(msg, 'error'),

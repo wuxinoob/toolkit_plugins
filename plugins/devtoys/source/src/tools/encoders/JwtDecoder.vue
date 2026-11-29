@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import CodeEditor from '@/components/CodeEditor.vue';
+import { usePendingPayload } from '@/services/clipboard';
 import { ShieldCheck, ShieldAlert, Clock, Key } from '@lucide/vue';
 
 // 演示默认 Token
@@ -22,6 +23,12 @@ const defaultJwt = `${toB64Url(sampleHeader)}.${toB64Url(samplePayload)}.SflKxwR
 
 const jwtInput = ref(defaultJwt);
 const errorMsg = ref('');
+
+usePendingPayload('jwt-decoder', (payload) => {
+  if (payload.text) {
+    jwtInput.value = payload.text;
+  }
+});
 
 const base64UrlDecode = (str: string): string => {
   let output = str.replace(/-/g, '+').replace(/_/g, '/');

@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import CodeEditor from '@/components/CodeEditor.vue';
 import UrlParamsParser from './UrlParamsParser.vue';
+import { usePendingPayload } from '@/services/clipboard';
 import { ArrowRightLeft, FileCode, Link } from '@lucide/vue';
 
 const currentTab = ref<'text' | 'url-params'>('text');
@@ -32,6 +33,15 @@ const convert = () => {
     errorMsg.value = err.message || 'URL 编解码失败（可能包含残缺的百分比编码）';
   }
 };
+
+usePendingPayload('url-encoder', (payload) => {
+  if (payload.text) {
+    currentTab.value = 'text';
+    mode.value = /%[0-9a-fA-F]{2}/.test(payload.text) ? 'decode' : 'encode';
+    inputVal.value = payload.text;
+    convert();
+  }
+});
 
 const switchMode = () => {
   mode.value = mode.value === 'encode' ? 'decode' : 'encode';

@@ -2,12 +2,20 @@
 import { ref } from 'vue';
 import CodeEditor from '@/components/CodeEditor.vue';
 import { AlignLeft, Minimize2, ArrowUpDown } from '@lucide/vue';
+import { usePendingPayload } from '@/services/clipboard';
 
 const inputVal = ref('{"app":"DevToys","version":"1.0.0","settings":{"theme":"dark","offline":true},"tags":["developer","swiss-knife","tools"]}');
 const outputVal = ref('');
 const errorMsg = ref('');
 const indent = ref<number | string>(2);
 const sortKeys = ref<boolean>(false);
+
+usePendingPayload('json-formatter', (payload) => {
+  if (payload.text) {
+    inputVal.value = payload.text;
+    formatJson();
+  }
+});
 
 const sortObjectKeys = (obj: any): any => {
   if (Array.isArray(obj)) {

@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import yaml from 'js-yaml';
 import CodeEditor from '@/components/CodeEditor.vue';
 import { ArrowRightLeft } from '@lucide/vue';
+import { usePendingPayload } from '@/services/clipboard';
 
 const inputVal = ref('{\n  "name": "前端常用小工具",\n  "version": "1.0.0",\n  "tools": [\n    "JSON <> YAML",\n    "Base64",\n    "JWT"\n  ],\n  "offline": true\n}');
 const outputVal = ref('');
@@ -43,6 +44,14 @@ const switchMode = () => {
 
 // 初始转换
 convert();
+
+usePendingPayload('json-yaml', (payload) => {
+  if (payload.text) {
+    mode.value = 'json2yaml';
+    inputVal.value = payload.text;
+    convert();
+  }
+});
 </script>
 
 <template>

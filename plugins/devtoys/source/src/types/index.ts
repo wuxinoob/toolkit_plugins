@@ -11,13 +11,16 @@ export type ToolCategory =
 export interface CategoryInfo {
   id: ToolCategory;
   name: string;
+  nameEn?: string;
   icon: string;
 }
 
 export interface ToolMeta {
   id: string;
   name: string;
+  nameEn?: string;
   description: string;
+  descriptionEn?: string;
   category: ToolCategory;
   icon: string;
   keywords: string[];

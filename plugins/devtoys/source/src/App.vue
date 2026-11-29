@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { ref, reactive, computed, shallowReactive, onMounted, onBeforeUnmount, watch } from 'vue';
 import type { DevtoysState, ToolCategory, ToolMeta } from './types';
-import { TOOLS } from './registry';
+import { TOOLS, getToolName, getToolDesc } from './registry';
 import { storageService } from './services/storage';
 import { notifyService } from './services/notify';
 import { clipboardService } from './services/clipboard';
-import { detectClipboardContent, type DetectionResult, type DetectionAction } from './services/smartDetector';
+import { i18nService, pickText } from './services/i18n';
+import { detectClipboardContent, detectClipboardImage, type DetectionResult, type DetectionAction } from './services/smartDetector';
 import Sidebar from './components/Sidebar.vue';
 import ToolHeader from './components/ToolHeader.vue';
-import { Sparkles, X, ArrowRight, Bell, BellOff } from '@lucide/vue';
+import { Sparkles, X, ArrowRight } from '@lucide/vue';
 import type { Component } from 'vue';
 
 const props = defineProps<{
@@ -16,6 +17,7 @@ const props = defineProps<{
 }>();
 
 const appRoot = ref<HTMLElement | null>(null);
+const locale = i18nService.locale;
 
 // 持久化状态
 const state = reactive<DevtoysState>({
@@ -25,13 +27,15 @@ const state = reactive<DevtoysState>({
   selectedCategory: 'all'
 });
 
-// 剪贴板聚焦感知状态
+// 剪贴板实时格式感知状态 (watchFormats + focus 兼容)
 const smartDetectionEnabled = ref(true);
 const activeDetection = ref<DetectionResult | null>(null);
 const detectedClipboardText = ref('');
+const detectedImageRevision = ref<number | undefined>(undefined);
 let lastCheckedText = '';
+let lastCheckedImgRev = -1;
 
-async function checkClipboardSmartDetection(force = false) {
+async function checkClipboardSmartDetection(force = false, knownFormats?: { revision: number; text: boolean; image: boolean } | null) {
   if (!smartDetectionEnabled.value && !force) return;
 
   // 严格校验当前小工具页面是否被选中并在视口中显示
@@ -40,19 +44,43 @@ async function checkClipboardSmartDetection(force = false) {
   }
 
   try {
-    const text = await clipboardService.readText();
-    if (!text || (!force && text === lastCheckedText)) return;
-    lastCheckedText = text;
+    const fmts = knownFormats || (await clipboardService.formats());
+    if (fmts && fmts.image && !fmts.text && (force || fmts.revision !== lastCheckedImgRev)) {
+      lastCheckedImgRev = fmts.revision;
+      detectedImageRevision.value = fmts.revision;
+      detectedClipboardText.value = '';
+      activeDetection.value = detectClipboardImage(fmts.revision, locale.value);
+      return;
+    }
 
-    const res = detectClipboardContent(text);
+    const text = await clipboardService.readText();
+    if (!text) {
+      if (fmts && fmts.image && (force || fmts.revision !== lastCheckedImgRev)) {
+        lastCheckedImgRev = fmts.revision;
+        detectedImageRevision.value = fmts.revision;
+        detectedClipboardText.value = '';
+        activeDetection.value = detectClipboardImage(fmts.revision, locale.value);
+        return;
+      }
+      if (force) {
+        notifyService.info(pickText('未在剪贴板中检测到支持的格式或图片', 'No supported format or image detected in clipboard'));
+      }
+      return;
+    }
+
+    if (!force && text === lastCheckedText) return;
+    lastCheckedText = text;
+    detectedImageRevision.value = undefined;
+
+    const res = detectClipboardContent(text, locale.value);
     if (res) {
       activeDetection.value = res;
       detectedClipboardText.value = text;
     } else if (force) {
-      notifyService.info('未在剪贴板中检测到特定的格式（支持 JSON / JWT / URL 参数 / 时间戳 / Base64 / Cron）');
+      notifyService.info(pickText('未在剪贴板中检测到特定的格式（支持 JSON / JWT / URL / 时间戳 / Base64 / Cron）', 'No supported text pattern detected in clipboard'));
     }
-  } catch (e) {
-    // 忽略剪切板临时占用报错
+  } catch {
+    // ignore transient clipboard lock
   }
 }
 
@@ -63,11 +91,43 @@ function onWindowFocus() {
 }
 
 async function handleSmartAction(action: DetectionAction) {
+  const isImage = activeDetection.value?.type === 'image';
+  const imgRev = detectedImageRevision.value ?? activeDetection.value?.imageRevision;
   const text = detectedClipboardText.value;
   activeDetection.value = null;
+
+  clipboardService.setPendingPayload(
+    isImage
+      ? { toolId: action.toolId, kind: 'image-clipboard', imageRevision: imgRev, subTab: action.subTab || 'scan' }
+      : { toolId: action.toolId, kind: 'text', text, subTab: action.subTab },
+  );
   await selectTool(action.toolId);
-  notifyService.success(`已切换至对应工具处理`);
+  notifyService.success(pickText('已发送至对应工具处理', 'Sent clipboard payload to tool'));
 }
+
+async function handleToolNavigate(toolId: string, initialValue?: string) {
+  if (!toolId) return;
+  if (typeof initialValue === 'string') {
+    clipboardService.setPendingPayload({ toolId, kind: 'text', text: initialValue });
+  }
+  await selectTool(toolId);
+}
+
+watch(clipboardService.dropTick, async () => {
+  const paths = clipboardService.lastDroppedPaths.value;
+  if (!paths || paths.length === 0) return;
+  const first = paths[0];
+  const ext = (first.split('.').pop() || '').toLowerCase();
+  if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'].includes(ext)) {
+    clipboardService.setPendingPayload({ toolId: 'qr-code', kind: 'file-drop', paths, subTab: 'scan' });
+    await selectTool('qr-code');
+    notifyService.info(pickText('已切换到二维码识别工具，点击“打开图片文件”选择该文件即可离线解码', 'Switched to QR Reader; click Open File to decode locally'));
+  } else {
+    clipboardService.setPendingPayload({ toolId: 'hash-generator', kind: 'file-drop', paths });
+    await selectTool('hash-generator');
+    notifyService.info(pickText('已切换至 Hash 生成器，可使用“计算本地文件 SHA-256”校验该文件', 'Switched to Hash Generator — use File SHA-256 to checksum this file'));
+  }
+});
 
 function dismissDetection() {
   activeDetection.value = null;
@@ -75,7 +135,9 @@ function dismissDetection() {
 
 function toggleAutoDetection() {
   smartDetectionEnabled.value = !smartDetectionEnabled.value;
-  notifyService.info(smartDetectionEnabled.value ? '已开启剪贴板聚焦感知' : '已关闭剪贴板自动感知弹窗');
+  notifyService.info(smartDetectionEnabled.value
+    ? pickText('已开启剪贴板智能感知', 'Smart clipboard watch enabled')
+    : pickText('已关闭剪贴板自动感知弹窗', 'Smart clipboard popup disabled'));
   try {
     storageService.set('smart_detect_enabled', smartDetectionEnabled.value);
   } catch (_) {}
@@ -194,8 +256,11 @@ onMounted(async () => {
     }
   } catch (_) {}
 
-  // 监听窗口焦点事件（仅在窗口激活时触发）
+  // 监听窗口焦点事件 & 启动剪贴板格式实时流监听
   window.addEventListener('focus', onWindowFocus);
+  void clipboardService.startWatchFormats((snap) => {
+    checkClipboardSmartDetection(false, snap);
+  });
 
   // 初始加载当前工具组件
   await loadToolComponent(state.activeToolId);
@@ -208,6 +273,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('focus', onWindowFocus);
+  clipboardService.stopWatch();
 });
 </script>
 
@@ -223,7 +289,7 @@ onBeforeUnmount(() => {
           <div class="toast-title-row">
             <span class="toast-tag">{{ activeDetection.typeName }}</span>
             <span class="toast-title">{{ activeDetection.summary }}</span>
-            <button class="toast-close" title="忽略" @click="dismissDetection">
+            <button class="toast-close" :title="pickText('忽略', 'Dismiss')" @click="dismissDetection">
               <X :size="13" />
             </button>
           </div>
@@ -238,13 +304,13 @@ onBeforeUnmount(() => {
               <span>{{ act.label }}</span>
               <ArrowRight :size="11" />
             </button>
-            <button class="tb-btn tb-btn-sm" @click="dismissDetection">忽略</button>
+            <button class="tb-btn tb-btn-sm" @click="dismissDetection">{{ pickText('忽略', 'Dismiss') }}</button>
             <button
               class="toast-setting-link"
-              title="临时关闭自动弹窗"
+              :title="pickText('临时关闭自动弹窗', 'Disable automatic clipboard toast')"
               @click="toggleAutoDetection"
             >
-              不再自动弹出
+              {{ pickText('不再自动弹出', 'Disable auto-popup') }}
             </button>
           </div>
         </div>
@@ -269,8 +335,8 @@ onBeforeUnmount(() => {
     <main class="workbench">
       <div class="workbench-header">
         <ToolHeader
-          :title="currentTool.name"
-          :description="currentTool.description"
+          :title="getToolName(currentTool, locale)"
+          :description="getToolDesc(currentTool, locale)"
           :is-favorite="isCurrentFavorite"
           @toggle-favorite="toggleFavorite(currentTool.id)"
         />
@@ -280,14 +346,14 @@ onBeforeUnmount(() => {
         <!-- 异步加载 Loading 状态 -->
         <div v-if="isLoading" class="loading-panel">
           <div class="spinner"></div>
-          <div class="loading-text">按需加载工具模块中...</div>
+          <div class="loading-text">{{ pickText('按需加载工具模块中...', 'Loading tool module...') }}</div>
         </div>
 
         <!-- 错误状态 -->
         <div v-else-if="loadError" class="error-panel">
-          <div class="error-title">装载失败</div>
+          <div class="error-title">{{ pickText('装载失败', 'Failed to load tool') }}</div>
           <div class="error-desc">{{ loadError }}</div>
-          <button class="retry-btn" @click="loadToolComponent(state.activeToolId)">重试加载</button>
+          <button class="retry-btn" @click="loadToolComponent(state.activeToolId)">{{ pickText('重试加载', 'Retry') }}</button>
         </div>
 
         <!-- 动态缓存工作台工具 -->
@@ -297,6 +363,7 @@ onBeforeUnmount(() => {
               :is="componentMap[state.activeToolId]"
               v-if="componentMap[state.activeToolId]"
               :key="state.activeToolId"
+              @navigate="handleToolNavigate"
             />
           </KeepAlive>
         </div>
