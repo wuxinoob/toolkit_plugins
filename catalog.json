@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "updatedAt": "2026-11-29T18:08:00+08:00",
+  "updatedAt": "2026-11-29T18:32:00+08:00",
   "plugins": [
     {
       "id": "devtoys",
@@ -93,6 +93,28 @@
       "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/moment-notes/package.zip",
       "size": "1113 KB",
       "detailPath": "plugins/moment-notes/README.md"
+    },
+    {
+      "id": "selection-lens",
+      "type": "plugin",
+      "name": "划词智镜",
+      "version": "0.2.0",
+      "author": "Tan18",
+      "description": "Windows 全局划词感知、局部窗口/区域截图 OCR 与 AI 多模态浮窗助手（基于 UIA 免剪贴板污染，支持自定义 Prompt、流式翻译、深度释义、思考等级调节与双语界面）。",
+      "icon": "lucide:wand",
+      "category": "办公与效率",
+      "tags": [
+        "划词翻译",
+        "截图OCR",
+        "AI浮窗",
+        "UIA感知",
+        "全局热键"
+      ],
+      "targetDir": "selection-lens",
+      "downloadUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/plugins/selection-lens/package.zip",
+      "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/plugins/selection-lens/package.zip",
+      "size": "222 KB",
+      "detailPath": "plugins/selection-lens/README.md"
     }
   ],
   "software": [
@@ -161,26 +183,112 @@
       "detailPath": "software/snipaste/README.md"
     },
     {
-      "id": "software.devtoys",
+      "id": "software.everything-ext",
       "type": "software",
-      "name": "DevToys 开发者瑞士军刀",
-      "version": "2.0.x 便携版",
-      "author": "DevToys Community",
-      "description": "开发者 Swiss Army knife，涵盖 JSON 格式化、JWT 解码、正则表达式测试、Base64转换等。",
-      "icon": "lucide:hammer",
-      "category": "开发工具",
+      "name": "Everything 整合版 (IbEverythingExt)",
+      "version": "1.4.1.1026 + IbEverythingExt v0.11.0",
+      "author": "voidtools / Chaoses-Ib",
+      "description": "Everything 整合 IbEverythingExt 扩展便携版，原生支持中文全拼/简拼搜索、罗马音匹配与高级通配符检索，解压即用。",
+      "icon": "lucide:search",
+      "category": "日常效率",
+      "packageType": "portable",
+      "tags": [
+        "绿色免安装",
+        "拼音搜索",
+        "便携ZIP",
+        "整合版"
+      ],
+      "website": "https://github.com/Chaoses-Ib/IbEverythingExt/releases",
+      "installerUrl": "https://github.com/Chaoses-Ib/IbEverythingExt/releases/download/v0.11.0/Everything.v1.4.1.1026_IbEverythingExt_v0.11.0.zip",
+      "installerFileName": "Everything.v1.4.1.1026_IbEverythingExt_v0.11.0.zip",
+      "detailPath": "software/everything-ext/README.md"
+    },
+    {
+      "id": "software.pdfgear",
+      "type": "software",
+      "name": "PDFgear",
+      "version": "3.0.1",
+      "author": "PDFgear",
+      "description": "免费轻量的全能 PDF 阅读、编辑、批注、格式转换、页面合并拆分与 OCR 识别工具。",
+      "icon": "lucide:file-text",
+      "category": "日常效率",
+      "packageType": "installer",
+      "tags": [
+        "PDF阅读编辑",
+        "格式转换",
+        "OCR",
+        "官方安装包"
+      ],
+      "website": "https://www.pdfgear.com/",
+      "wingetId": "PDFgear.PDFgear",
+      "installerUrl": "https://downloadfiles.pdfgear.com/releases/windows/pdfgear_setup_v3.0.1.exe",
+      "installerFileName": "pdfgear_setup_v3.0.1.exe",
+      "detailPath": "software/pdfgear/README.md"
+    },
+    {
+      "id": "software.qingjian",
+      "type": "software",
+      "name": "青简输入法",
+      "version": "0.3.5",
+      "author": "qingjian-team",
+      "description": "基于 Rust 编写的开源跨平台拼音输入法，主打在打字候选旁实时展示外语译词与释义以辅助语言学习。",
+      "icon": "lucide:languages",
+      "category": "日常效率",
+      "packageType": "installer",
+      "tags": [
+        "开源输入法",
+        "Rust",
+        "英语学习",
+        "官方安装包"
+      ],
+      "website": "https://qingjian.app",
+      "installerUrl": "https://github.com/qingjian-team/qingjian/releases/download/windows-v0.3.5/qingjian-0.3.5-windows-x86_64-setup.exe",
+      "installerFileName": "qingjian-0.3.5-windows-x86_64-setup.exe",
+      "detailPath": "software/qingjian/README.md"
+    },
+    {
+      "id": "software.winntsetup",
+      "type": "software",
+      "name": "WinNTSetup",
+      "version": "5.4.1 单文件版",
+      "author": "JFX",
+      "description": "经典的 Windows 系统安装与部署单文件绿色工具，支持挂载 ISO/WIM/ESD 镜像离线部署系统或 VHD 虚拟磁盘。",
+      "icon": "lucide:hard-drive-download",
+      "category": "系统工具",
+      "packageType": "portable",
+      "tags": [
+        "绿色单文件",
+        "系统安装",
+        "PE装机",
+        "VHD部署"
+      ],
+      "website": "https://msfn.org/board/topic/149612-winntsetup-v5/",
+      "installerUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/software/winntsetup/WinNTSetup_5.4.1_Single.exe",
+      "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/software/winntsetup/WinNTSetup_5.4.1_Single.exe",
+      "installerFileName": "WinNTSetup_5.4.1_Single.exe",
+      "detailPath": "software/winntsetup/README.md"
+    },
+    {
+      "id": "software.diskgenius",
+      "type": "software",
+      "name": "DiskGenius",
+      "version": "6.3.0.1908 x64 便携版",
+      "author": "Eassos",
+      "description": "专业级 Windows 磁盘分区管理与数据恢复便携版工具，支持无损分区调整、MBR/GPT 转换、误删恢复与坏道检测。",
+      "icon": "lucide:hard-drive",
+      "category": "系统工具",
       "packageType": "portable",
       "tags": [
         "绿色免安装",
         "便携ZIP",
-        "开发工具箱",
-        "离线可用"
+        "磁盘分区",
+        "数据恢复"
       ],
-      "website": "https://devtoys.app/",
-      "installerUrl": "https://github.com/DevToys-app/DevToys/releases/latest/download/devtoys_win_x64.zip",
-      "installerFileName": "devtoys_win_x64.zip",
-      "wingetId": "DevToys-app.DevToys",
-      "detailPath": "software/devtoys/README.md"
+      "website": "https://www.diskgenius.cn/",
+      "installerUrl": "https://cdn.jsdelivr.net/gh/wuxinoob/toolkit_plugins@main/software/diskgenius/DGLite6301908_x64.zip",
+      "mirrorUrl": "https://raw.githubusercontent.com/wuxinoob/toolkit_plugins/main/software/diskgenius/DGLite6301908_x64.zip",
+      "installerFileName": "DGLite6301908_x64.zip",
+      "detailPath": "software/diskgenius/README.md"
     },
     {
       "id": "software.7zip",

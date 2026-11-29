@@ -1,0 +1,23 @@
+{
+  "id": "selection-lens",
+  "name": "划词智镜",
+  "version": "0.2.0",
+  "api": 14,
+  "author": "Tan18",
+  "entry": "main.js",
+  "description": "Windows 全局划词感知、局部窗口/区域截图 OCR 与 AI 多模态浮窗助手（基于 UIA 免剪贴板污染，支持自定义 Prompt、流式翻译、深度释义、思考等级调节与双语界面）。",
+  "targetDir": "selection-lens",
+  "permissions": [
+    "rpc:proc",
+    "rpc:screen",
+    "rpc:binary",
+    "win:manage",
+    "rpc:bus",
+    "rpc:storage",
+    "rpc:clipboard",
+    "rpc:llm",
+    "rpc:i18n",
+    "rpc:host",
+    "rpc:hotkey"
+  ]
+}
